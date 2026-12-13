@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fashion Intelligence AI</title>
+<style>
+:root{--bg:#0c1018;--panel:#151c28;--line:#273244;--text:#f4f5f7;--muted:#9ba8ba;--gold:#d9b779;--green:#55c69a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:18px;font-weight:bold;letter-spacing:1.5px}
+.brand span{color:var(--gold)}
+.status{font-size:12px;color:var(--green)}
+main{max-width:1200px;margin:auto;padding:30px 5%}
+h1{font-size:30px;margin:0 0 8px}
+.sub{color:var(--muted);margin-bottom:28px}
+.section-title{font-size:18px;margin:30px 0 15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px}
+.card small{color:var(--muted)}
+.card strong{display:block;font-size:26px;margin-top:12px}
+.gold{color:var(--gold)}
+.green{color:var(--green)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+input,select{width:100%;padding:12px;background:#0e1520;border:1px solid var(--line);border-radius:8px;color:white;margin:7px 0 13px}
+label{font-size:12px;color:var(--muted)}
+button{background:var(--gold);color:#171717;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.88}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:normal}
+.empty{color:var(--muted);padding:20px 0}
+.insight{border-left:3px solid var(--gold);padding:12px 15px;background:#101824;border-radius:5px;margin:10px 0;color:#dce2eb}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:25px 0}
+.tabs button{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.tabs button.active{background:var(--gold);color:#171717}
+.view{display:none}.view.active{display:block}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+@media(max-width:750px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}main{padding:22px 4%}h1{font-size:25px}header{padding:18px 4%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">FASHION <span>INTELLIGENCE</span> AI</div>
+ <div class="status">● YOUR BUSINESS WORKSPACE</div>
+</header>
+<main>
+ <h1>Business Overview</h1>
+ <div class="sub">Your fashion business, organised intelligently.</div>
+
+ <div class="stats">
+  <div class="card"><small>Total Products</small><strong id="productsCount">0</strong></div>
+  <div class="card"><small>Stock Units</small><strong id="stockCount">0</strong></div>
+  <div class="card"><small>Total Revenue</small><strong id="revenue">KSh 0</strong></div>
+  <div class="card"><small>Gross Profit</small><strong class="green" id="profit">KSh 0</strong></div>
+ </div>
+
+ <div class="tabs">
+  <button class="active" onclick="showView('overview',this)">Overview</button>
+  <button onclick="showView('inventory',this)">Inventory</button>
+  <button onclick="showView('sales',this)">Sales</button>
+  <button onclick="showView('intelligence',this)">AI Intelligence</button>
+ </div>
+
+ <section id="overview" class="view active">
+  <div class="layout">
+   <div class="panel">
+    <h3>Recent Sales</h3>
+    <div id="recentSales" class="empty">No sales recorded yet.</div>
+   </div>
+   <div class="panel">
+    <h3>Business Intelligence</h3>
+    <div id="overviewInsights" class="insight">Record sales to begin analysing your business.</div>
+   </div>
+  </div>
+ </section>
+
+ <section id="inventory" class="view">
+  <div class="panel">
+   <h3>Add a Product</h3>
+   <form id="productForm">
+    <label>Product name</label><input id="pname" placeholder="e.g. Premium Cotton Shirt" required>
+    <label>Category</label>
+    <select id="pcategory"><option>Shirts</option><option>T-Shirts</option><option>Jeans</option><option>Trousers</option><option>Shorts</option><option>Jackets</option><option>Sweaters</option><option>Dresses</option><option>Other</option></select>
+    <label>Size</label><input id="psize" placeholder="e.g. M, L, XL or 32" required>
+    <label>Colour</label><input id="pcolor" placeholder="e.g. Black">
+    <label>Quantity</label><input id="pqty" type="number" min="0" placeholder="10" required>
+    <label>Buying price (KSh per unit)</label><input id="pcost" type="number" min="0" placeholder="1200" required>
+    <label>Selling price (KSh per unit)</label><input id="pprice" type="number" min="0" placeholder="2500" required>
+    <button type="submit">Add Product</button>
+   </form>
+  </div>
+  <div class="panel" style="margin-top:16px">
+   <h3>Product Inventory</h3>
+   <div style="overflow-x:auto">
+    <table><thead><tr><th>Product</th><th>Size</th><th>Colour</th><th>Stock</th><th>Sell Price</th></tr></thead><tbody id="productRows"></tbody></table>
+   </div>
+   <div id="noProducts" class="empty">Your products will appear here.</div>
+  </div>
+ </section>
+
+ <section id="sales" class="view">
+  <div class="panel">
+   <h3>Record a Sale</h3>
+   <form id="saleForm">
+    <label>Select product</label><select id="saleProduct" required></select>
+    <label>Quantity sold</label><input id="saleQty" type="number" min="1" required placeholder="1">
+    <label>Payment method</label><select id="payment"><option>M-PESA</option><option>Cash</option><option>Card</option><option>Other</option></select>
+    <button type="submit">Record Sale</button>
+   </form>
+  </div>
+  <div class="panel" style="margin-top:16px">
+   <h3>Sales History</h3>
+   <div style="overflow-x:auto">
+    <table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Revenue</th><th>Profit</th></tr></thead><tbody id="salesRows"></tbody></table>
+   </div>
+   <div id="noSales" class="empty">No sales recorded yet.</div>
+  </div>
+ </section>
+
+ <section id="intelligence" class="view">
+  <div class="panel">
+   <h3>AI Business Intelligence</h3>
+   <p class="sub">Insights calculated from your recorded inventory and sales.</p>
+   <div id="insights"></div>
+  </div>
+ </section>
+</main>
+<footer>FASHION INTELLIGENCE AI · BUSINESS MANAGEMENT WORKSPACE</footer>
+<script>
+const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+const saveData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+let products=getData("fia_products");
+let sales=getData("fia_sales");
+const money=n=>"KSh "+Number(n).toLocaleString("en-KE");
+function showView(id,btn){
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ btn.classList.add("active");
+}
+function render(){
+ const stock=products.reduce((a,p)=>a+p.qty,0);
+ const revenue=sales.reduce((a,s)=>a+s.revenue,0);
+ const profit=sales.reduce((a,s)=>a+s.profit,0);
+ document.getElementById("productsCount").textContent=products.length;
+ document.getElementById("stockCount").textContent=stock;
+ document.getElementById("revenue").textContent=money(revenue);
+ document.getElementById("profit").textContent=money(profit);
+ document.getElementById("productRows").innerHTML=products.map(p=>`<tr><td>${safe(p.name)}</td><td>${safe(p.size)}</td><td>${safe(p.color)}</td><td>${p.qty}</td><td>${money(p.price)}</td></tr>`).join("");
+ document.getElementById("noProducts").style.display=products.length?"none":"block";
+ document.getElementById("saleProduct").innerHTML=products.filter(p=>p.qty>0).map(p=>`<option value="${p.id}">${safe(p.name)} (${safe(p.size)}) · ${p.qty} available</option>`).join("");
+ document.getElementById("salesRows").innerHTML=sales.slice().reverse().map(s=>`<tr><td>${new Date(s.date).toLocaleDateString()}</td><td>${safe(s.name)}</td><td>${s.qty}</td><td>${money(s.revenue)}</td><td>${money(s.profit)}</td></tr>`).join("");
+ document.getElementById("noSales").style.display=sales.length?"none":"block";
+ document.getElementById("recentSales").innerHTML=sales.length?sales.slice(-4).reverse().map(s=>`<div class="insight">${safe(s.name)} · ${s.qty} sold · ${money(s.revenue)}</div>`).join(""):"No sales recorded yet.";
+ const low=products.filter(p=>p.qty<=3);
+ const best=Object.values(sales.reduce((a,s)=>{a[s.name]=(a[s.name]||0)+s.qty;return a},{ })).sort((a,b)=>b-a);
+ let messages=[];
+ messages.push(products.length?`You currently track ${products.length} product entries and ${stock} stock units.`:"Add products to start tracking your inventory.");
+ messages.push(low.length?`Low stock alert: ${low.map(p=>safe(p.name)).join(", ")} have 3 or fewer units remaining.`:"No products currently have 3 or fewer units in stock.");
+ messages.push(sales.length?`You have recorded ${sales.length} sales transactions. Total revenue is ${money(revenue)}.`:"Record sales to start measuring revenue and profit.");
+ document.getElementById("insights").innerHTML=messages.map(m=>`<div class="insight">${m}</div>`).join("");
+ document.getElementById("overviewInsights").innerHTML=messages.map(m=>`<div style="margin:8px 0">${m}</div>`).join("");
+}
+function safe(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.getElementById("productForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ products.push({id:Date.now(),name:pname.value.trim(),category:pcategory.value,size:psize.value.trim(),color:pcolor.value.trim(),qty:Number(pqty.value),cost:Number(pcost.value),price:Number(pprice.value)});
+ saveData("fia_products",products);e.target.reset();render();alert("Product added.");
+});
+document.getElementById("saleForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const p=products.find(x=>x.id===Number(saleProduct.value));
+ const qty=Number(saleQty.value);
+ if(!p||qty<1||qty>p.qty){alert("Check the product and available stock.");return;}
+ p.qty-=qty;
+ sales.push({date:new Date().toISOString(),name:p.name,qty,revenue:qty*p.price,profit:qty*(p.price-p.cost),payment:payment.value});
+ saveData("fia_products",products);saveData("fia_sales",sales);e.target.reset();render();alert("Sale recorded.");
+});
+render();
+</script>
+</body>
+</html>
